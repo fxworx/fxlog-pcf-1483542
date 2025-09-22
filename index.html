@@ -58,6 +58,7 @@
             align-items: center;
             gap: 15px;
             flex-wrap: wrap;
+            margin-bottom: 15px;
         }
 
         .config-group {
@@ -76,18 +77,19 @@
             border: 2px solid #dee2e6;
             border-radius: 6px;
             font-size: 14px;
-            min-width: 300px;
+            min-width: 400px;
         }
 
         .btn {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            padding: 10px 20px;
+            padding: 12px 24px;
             border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
             transition: transform 0.2s;
+            font-size: 14px;
         }
 
         .btn:hover {
@@ -98,7 +100,7 @@
             padding: 10px 15px;
             border-radius: 6px;
             font-weight: 600;
-            margin-left: 10px;
+            margin: 10px 0;
         }
 
         .status.loading {
@@ -116,6 +118,10 @@
             color: #721c24;
         }
 
+        .hidden {
+            display: none;
+        }
+
         .metrics-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -129,12 +135,6 @@
             padding: 25px;
             box-shadow: 0 8px 25px rgba(0,0,0,0.08);
             border-left: 5px solid #667eea;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        .metric-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
         }
 
         .metric-label {
@@ -161,11 +161,6 @@
             color: #dc3545;
         }
 
-        .metric-subtitle {
-            font-size: 0.85rem;
-            color: #868e96;
-        }
-
         .chart-section {
             padding: 40px;
             background: #f8f9fa;
@@ -176,7 +171,6 @@
             border-radius: 15px;
             padding: 30px;
             box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-            margin-bottom: 30px;
         }
 
         .chart-title {
@@ -187,78 +181,22 @@
             text-align: center;
         }
 
-        .summary-section {
-            padding: 30px 40px;
-            background: white;
-        }
-
-        .summary-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
-        }
-
-        .summary-stat {
-            text-align: center;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 10px;
-        }
-
-        .summary-stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #2c3e50;
-            margin-bottom: 5px;
-        }
-
-        .summary-stat-label {
-            font-size: 0.9rem;
-            color: #6c757d;
-            font-weight: 600;
-        }
-
-        .loading-spinner {
-            text-align: center;
-            padding: 60px;
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 40px;
-            height: 40px;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #667eea;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .hidden {
-            display: none;
+        .debug-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
         }
 
         @media (max-width: 768px) {
-            .config-row {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            
             .config-group input {
                 min-width: 100%;
             }
             
             .metrics-grid {
                 grid-template-columns: 1fr;
-                padding: 20px;
-            }
-            
-            .chart-section {
                 padding: 20px;
             }
         }
@@ -275,125 +213,43 @@
             <div class="config-row">
                 <div class="config-group">
                     <label for="appsScriptUrl">Google Apps Script URL:</label>
-                    <input type="url" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+                    <input type="url" id="appsScriptUrl" placeholder="Paste your full Apps Script URL here">
                 </div>
-                <button class="btn" onclick="loadDataFromScript()">🔄 Load Live Data</button>
-                <div id="status" class="status hidden"></div>
             </div>
-            <div style="margin: 15px 0; text-align: center; color: #6c757d;">
-                <strong>OR</strong>
-            </div>
+            
             <div class="config-row">
-                <div class="config-group" style="flex: 1;">
-                    <label for="csvFile">Upload CSV File:</label>
-                    <input type="file" id="csvFile" accept=".csv" onchange="loadFromFile()" style="padding: 8px 12px; border: 2px dashed #dee2e6; border-radius: 6px; font-size: 14px; width: 100%; background: #f8f9fa;">
-                </div>
+                <button class="btn" onclick="testConnection()">Test Connection</button>
+                <button class="btn" onclick="loadData()">Load Data</button>
             </div>
-            <div class="config-row" style="margin-top: 10px;">
-                <div class="config-group">
-                    <label>
-                        <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()"> 
-                        Auto-refresh every 5 minutes
-                    </label>
-                </div>
-                <div id="lastUpdated" style="margin-left: 20px; color: #6c757d; font-size: 0.9rem;"></div>
-            </div>
-            <div style="margin-top: 10px; font-size: 0.9rem; color: #6c757d;">
-                📡 <strong>Live Updates:</strong> Use your Google Apps Script URL for automatic data updates<br>
-                📁 <strong>Manual:</strong> Upload CSV files when needed as backup
-            </div>
-        </div>
-
-        <div id="loadingSection" class="loading-spinner hidden">
-            <div class="spinner"></div>
-            <p style="margin-top: 20px; color: #6c757d;">Loading your trading data...</p>
+            
+            <div id="status" class="status hidden"></div>
+            <div id="debugInfo" class="debug-info hidden"></div>
         </div>
 
         <div id="dashboardContent" class="hidden">
             <div class="metrics-grid">
                 <div class="metric-card">
-                    <div class="metric-label">Current Balance</div>
-                    <div class="metric-value" id="balanceTotal">$0.00</div>
-                    <div class="metric-subtitle">Account Balance</div>
-                </div>
-
-                <div class="metric-card">
-                    <div class="metric-label">Current Equity</div>
-                    <div class="metric-value" id="equityTotal">$0.00</div>
-                    <div class="metric-subtitle">Available Equity</div>
-                </div>
-
-                <div class="metric-card">
-                    <div class="metric-label">Total Closed P&L</div>
+                    <div class="metric-label">Total Profit/Loss</div>
                     <div class="metric-value" id="totalProfit">$0.00</div>
-                    <div class="metric-subtitle">Realized Gains/Losses</div>
                 </div>
-
                 <div class="metric-card">
-                    <div class="metric-label">Total Return</div>
-                    <div class="metric-value" id="totalReturn">0.00%</div>
-                    <div class="metric-subtitle">Overall Performance</div>
+                    <div class="metric-label">Total Trades</div>
+                    <div class="metric-value" id="totalTrades">0</div>
                 </div>
-
                 <div class="metric-card">
-                    <div class="metric-label">Avg Monthly Return</div>
-                    <div class="metric-value" id="monthlyReturn">0.00%</div>
-                    <div class="metric-subtitle">Monthly Average</div>
+                    <div class="metric-label">Win Rate</div>
+                    <div class="metric-value" id="winRate">0%</div>
                 </div>
-
-                <div class="metric-card">
-                    <div class="metric-label">Avg Weekly Return</div>
-                    <div class="metric-value" id="weeklyReturn">0.00%</div>
-                    <div class="metric-subtitle">Weekly Average</div>
-                </div>
-
-                <div class="metric-card">
-                    <div class="metric-label">Max Drawdown</div>
-                    <div class="metric-value" id="maxDrawdown">0.00%</div>
-                    <div class="metric-subtitle" id="maxDrawdownAmount">$0.00</div>
-                </div>
-
                 <div class="metric-card">
                     <div class="metric-label">Profit Factor</div>
                     <div class="metric-value" id="profitFactor">0.00</div>
-                    <div class="metric-subtitle">Risk/Reward Ratio</div>
                 </div>
             </div>
 
             <div class="chart-section">
                 <div class="chart-container">
                     <div class="chart-title">Cumulative Profit Curve</div>
-                    <canvas id="cumulativeProfitChart" width="400" height="200"></canvas>
-                </div>
-            </div>
-
-            <div class="summary-section">
-                <h3 style="color: #2c3e50; margin-bottom: 20px;">Trading Summary</h3>
-                <div class="summary-stats">
-                    <div class="summary-stat">
-                        <div class="summary-stat-value" id="totalTrades">0</div>
-                        <div class="summary-stat-label">Total Trades</div>
-                    </div>
-                    <div class="summary-stat">
-                        <div class="summary-stat-value" id="winningTrades">0</div>
-                        <div class="summary-stat-label">Winning Trades</div>
-                    </div>
-                    <div class="summary-stat">
-                        <div class="summary-stat-value" id="losingTrades">0</div>
-                        <div class="summary-stat-label">Losing Trades</div>
-                    </div>
-                    <div class="summary-stat">
-                        <div class="summary-stat-value" id="winRate">0%</div>
-                        <div class="summary-stat-label">Win Rate</div>
-                    </div>
-                    <div class="summary-stat">
-                        <div class="summary-stat-value" id="avgWin">$0.00</div>
-                        <div class="summary-stat-label">Avg Win</div>
-                    </div>
-                    <div class="summary-stat">
-                        <div class="summary-stat-value" id="avgLoss">$0.00</div>
-                        <div class="summary-stat-label">Avg Loss</div>
-                    </div>
+                    <canvas id="profitChart" width="400" height="200"></canvas>
                 </div>
             </div>
         </div>
@@ -402,145 +258,6 @@
     <script>
         let tradingData = [];
         let chart = null;
-        let autoRefreshInterval = null;
-        let lastCsvUrl = '';
-
-        function toggleAutoRefresh() {
-            const checkbox = document.getElementById('autoRefresh');
-            if (checkbox.checked) {
-                startAutoRefresh();
-            } else {
-                stopAutoRefresh();
-            }
-        }
-
-        function startAutoRefresh() {
-            if (autoRefreshInterval) {
-                clearInterval(autoRefreshInterval);
-            }
-            
-            autoRefreshInterval = setInterval(() => {
-                if (lastCsvUrl) {
-                    console.log('Auto-refreshing data...');
-                    tryAutoRefresh();
-                }
-            }, 5 * 60 * 1000); // 5 minutes
-            
-            showStatus('Auto-refresh enabled (every 5 minutes)', 'success');
-            setTimeout(hideStatus, 2000);
-        }
-
-        function stopAutoRefresh() {
-            if (autoRefreshInterval) {
-                clearInterval(autoRefreshInterval);
-                autoRefreshInterval = null;
-            }
-        }
-
-        async function tryAutoRefresh() {
-            if (!lastCsvUrl) {
-                console.log('No CSV URL stored for auto-refresh');
-                return;
-            }
-            
-            try {
-                // Try to fetch fresh data
-                const response = await fetch(lastCsvUrl);
-                if (response.ok) {
-                    const csvText = await response.text();
-                    processCsvData(csvText);
-                    updateLastUpdatedTime();
-                    console.log('Auto-refresh successful');
-                } else {
-                    console.log('Auto-refresh failed, CORS likely blocking');
-                }
-            } catch (error) {
-                console.log('Auto-refresh failed:', error.message);
-                // Silently fail - user can manually refresh
-            }
-        }
-
-        function refreshData() {
-            const sheetUrl = document.getElementById('sheetUrl').value.trim();
-            if (sheetUrl) {
-                loadData();
-            } else {
-                showStatus('Please enter Google Sheet URL or upload a new CSV file', 'error');
-            }
-        }
-
-        function updateLastUpdatedTime() {
-            const now = new Date();
-            document.getElementById('lastUpdated').textContent = 
-                `Last updated: ${now.toLocaleTimeString()}`;
-        }
-
-        function processCsvData(csvText) {
-            Papa.parse(csvText, {
-                header: true,
-                skipEmptyLines: true,
-                complete: function(results) {
-                    if (results.errors.length > 0) {
-                        console.error('CSV parsing errors:', results.errors);
-                    }
-                    
-                    tradingData = results.data.filter(row => row['Open Time'] && row['Open Time'].trim() !== '');
-                    console.log('Loaded trades:', tradingData.length);
-                    
-                    if (tradingData.length === 0) {
-                        showStatus('No trading data found. Make sure your CSV has the correct format with headers.', 'error');
-                        document.getElementById('loadingSection').classList.add('hidden');
-                        return;
-                    }
-                    
-                    calculateMetrics();
-                    createChart();
-                    
-                    document.getElementById('loadingSection').classList.add('hidden');
-                    document.getElementById('dashboardContent').classList.remove('hidden');
-                    showStatus(`Successfully loaded ${tradingData.length} records`, 'success');
-                    updateLastUpdatedTime();
-                    
-                    setTimeout(hideStatus, 3000);
-                },
-                error: function(error) {
-                    console.error('Parse error:', error);
-                    showStatus('Error parsing CSV data: ' + error.message, 'error');
-                    document.getElementById('loadingSection').classList.add('hidden');
-                }
-            });
-        }
-
-        function loadFromFile() {
-            const fileInput = document.getElementById('csvFile');
-            const file = fileInput.files[0];
-            
-            if (!file) {
-                showStatus('Please select a CSV file', 'error');
-                return;
-            }
-            
-            if (!file.name.toLowerCase().endsWith('.csv')) {
-                showStatus('Please select a CSV file', 'error');
-                return;
-            }
-            
-            // Show loading
-            document.getElementById('loadingSection').classList.remove('hidden');
-            document.getElementById('dashboardContent').classList.add('hidden');
-            showStatus('Loading data from file...', 'loading');
-            
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const csvText = e.target.result;
-                processCsvData(csvText);
-            };
-            reader.onerror = function() {
-                showStatus('Error reading file', 'error');
-                document.getElementById('loadingSection').classList.add('hidden');
-            };
-            reader.readAsText(file);
-        }
 
         function showStatus(message, type) {
             const status = document.getElementById('status');
@@ -549,228 +266,145 @@
             status.classList.remove('hidden');
         }
 
-        function hideStatus() {
-            document.getElementById('status').classList.add('hidden');
+        function showDebug(message) {
+            const debug = document.getElementById('debugInfo');
+            debug.textContent = message;
+            debug.classList.remove('hidden');
         }
 
-        async function loadData() {
-            const sheetUrl = document.getElementById('sheetUrl').value.trim();
+        function testConnection() {
+            const url = document.getElementById('appsScriptUrl').value.trim();
             
-            if (!sheetUrl) {
-                showStatus('Please enter your Google Sheet CSV URL', 'error');
+            if (!url) {
+                showStatus('Please enter your Apps Script URL', 'error');
                 return;
             }
-
-            // Show loading
-            document.getElementById('loadingSection').classList.remove('hidden');
-            document.getElementById('dashboardContent').classList.add('hidden');
-            showStatus('Loading data...', 'loading');
-
-            try {
-                // Try direct fetch first
-                let response;
-                try {
-                    response = await fetch(sheetUrl);
-                } catch (corsError) {
-                    // If CORS error, try with a proxy
-                    console.log('CORS error, trying proxy...');
-                    response = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(sheetUrl)}`);
-                }
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
-                const csvText = await response.text();
-                
-                Papa.parse(csvText, {
-                    header: true,
-                    skipEmptyLines: true,
-                    complete: function(results) {
-                        if (results.errors.length > 0) {
-                            console.error('CSV parsing errors:', results.errors);
-                        }
-                        
-                        tradingData = results.data.filter(row => row['Open Time'] && row['Open Time'].trim() !== '');
-                        console.log('Loaded trades:', tradingData.length);
-                        
-                        if (tradingData.length === 0) {
-                            showStatus('No trading data found. Make sure your sheet has data and is published correctly.', 'error');
-                            document.getElementById('loadingSection').classList.add('hidden');
-                            return;
-                        }
-                        
-                        calculateMetrics();
-                        createChart();
-                        
-                        document.getElementById('loadingSection').classList.add('hidden');
-                        document.getElementById('dashboardContent').classList.remove('hidden');
-                        showStatus(`Successfully loaded ${tradingData.length} records`, 'success');
-                        
-                        setTimeout(hideStatus, 3000);
-                    },
-                    error: function(error) {
-                        console.error('Parse error:', error);
-                        showStatus('Error parsing CSV data: ' + error.message, 'error');
-                        document.getElementById('loadingSection').classList.add('hidden');
+            
+            showStatus('Testing connection...', 'loading');
+            showDebug('Testing URL: ' + url);
+            
+            const testUrl = url + (url.includes('?') ? '&' : '?') + 'format=csv';
+            
+            fetch(testUrl)
+                .then(response => {
+                    showDebug('Response status: ' + response.status);
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
                     }
+                    return response.text();
+                })
+                .then(data => {
+                    showDebug('Data received: ' + data.substring(0, 200) + '...');
+                    if (data.includes('Open Time')) {
+                        showStatus('Connection successful! Data found.', 'success');
+                    } else {
+                        showStatus('Connected but no trading data found', 'error');
+                    }
+                })
+                .catch(error => {
+                    showStatus('Connection failed: ' + error.message, 'error');
+                    showDebug('Error: ' + error.toString());
                 });
-                
-            } catch (error) {
-                console.error('Fetch error:', error);
-                showStatus('Error loading data: ' + error.message, 'error');
-                document.getElementById('loadingSection').classList.add('hidden');
+        }
+
+        function loadData() {
+            const url = document.getElementById('appsScriptUrl').value.trim();
+            
+            if (!url) {
+                showStatus('Please enter your Apps Script URL', 'error');
+                return;
             }
+            
+            showStatus('Loading trading data...', 'loading');
+            
+            const csvUrl = url + (url.includes('?') ? '&' : '?') + 'format=csv';
+            
+            fetch(csvUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+                    return response.text();
+                })
+                .then(csvText => {
+                    Papa.parse(csvText, {
+                        header: true,
+                        skipEmptyLines: true,
+                        complete: function(results) {
+                            tradingData = results.data.filter(row => 
+                                row['Open Time'] && row['Open Time'].trim() !== ''
+                            );
+                            
+                            if (tradingData.length === 0) {
+                                showStatus('No trading data found', 'error');
+                                return;
+                            }
+                            
+                            calculateMetrics();
+                            createChart();
+                            
+                            document.getElementById('dashboardContent').classList.remove('hidden');
+                            showStatus(`Successfully loaded ${tradingData.length} trades`, 'success');
+                        },
+                        error: function(error) {
+                            showStatus('Error parsing data: ' + error.message, 'error');
+                        }
+                    });
+                })
+                .catch(error => {
+                    showStatus('Error loading data: ' + error.message, 'error');
+                });
         }
 
         function calculateMetrics() {
-            let balance = 0;
+            let totalProfit = 0;
             let totalTrades = 0;
             let winningTrades = 0;
-            let losingTrades = 0;
-            let totalWinAmount = 0;
-            let totalLossAmount = 0;
-            let peaks = [];
-            let equity_curve = [];
-            
-            // Group by date for time-based calculations
-            let dailyReturns = {};
-            let monthlyReturns = {};
-            let weeklyReturns = {};
+            let totalWins = 0;
+            let totalLosses = 0;
             
             tradingData.forEach(row => {
                 const profit = parseFloat(row.Profit) || 0;
                 const type = row.Type || '';
                 
-                balance += profit;
-                
-                // Track equity curve for drawdown calculation
-                equity_curve.push(balance);
-                
-                // Only count actual trades (not balance operations)
-                if (type !== 'Balance' && type !== 'Test' && profit !== 0) {
+                if (type !== 'Balance' && type !== 'Test') {
                     totalTrades++;
+                    totalProfit += profit;
+                    
                     if (profit > 0) {
                         winningTrades++;
-                        totalWinAmount += profit;
-                    } else {
-                        losingTrades++;
-                        totalLossAmount += Math.abs(profit);
-                    }
-                }
-                
-                // Calculate time-based returns (exclude deposits/withdrawals)
-                if (type === 'Balance' || type === 'Test') return;
-                
-                const dateStr = row['Open Time'] || row['Close Time'];
-                if (dateStr) {
-                    const date = new Date(dateStr.replace(/\./g, '/'));
-                    if (!isNaN(date.getTime())) {
-                        const dateKey = date.toISOString().split('T')[0];
-                        const monthKey = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
-                        const weekKey = getWeekKey(date);
-                        
-                        dailyReturns[dateKey] = (dailyReturns[dateKey] || 0) + profit;
-                        monthlyReturns[monthKey] = (monthlyReturns[monthKey] || 0) + profit;
-                        weeklyReturns[weekKey] = (weeklyReturns[weekKey] || 0) + profit;
+                        totalWins += profit;
+                    } else if (profit < 0) {
+                        totalLosses += Math.abs(profit);
                     }
                 }
             });
-
-            // Calculate drawdown
-            const { maxDrawdownPercent, maxDrawdownAmount } = calculateMaxDrawdown(equity_curve);
             
-            // Calculate returns
-            const totalReturn = balance > 0 ? ((balance / Math.abs(balance)) * 100) : 0;
-            
-            // Time-based return averages
-            const monthlyValues = Object.values(monthlyReturns);
-            const weeklyValues = Object.values(weeklyReturns);
-            
-            const avgMonthlyReturn = monthlyValues.length > 0 ? 
-                (monthlyValues.reduce((a, b) => a + b, 0) / monthlyValues.length) : 0;
-            const avgWeeklyReturn = weeklyValues.length > 0 ? 
-                (weeklyValues.reduce((a, b) => a + b, 0) / weeklyValues.length) : 0;
-            
-            // Profit factor
-            const profitFactor = totalLossAmount > 0 ? (totalWinAmount / totalLossAmount) : 
-                (totalWinAmount > 0 ? totalWinAmount : 0);
-            
-            // Win rate
             const winRate = totalTrades > 0 ? (winningTrades / totalTrades * 100) : 0;
+            const profitFactor = totalLosses > 0 ? (totalWins / totalLosses) : totalWins;
             
-            // Average win/loss
-            const avgWin = winningTrades > 0 ? (totalWinAmount / winningTrades) : 0;
-            const avgLoss = losingTrades > 0 ? (totalLossAmount / losingTrades) : 0;
-            
-            // Update UI
-            document.getElementById('balanceTotal').textContent = formatCurrency(balance);
-            document.getElementById('equityTotal').textContent = formatCurrency(balance); // Assuming no floating P&L
-            document.getElementById('totalProfit').textContent = formatCurrency(balance);
-            document.getElementById('totalReturn').textContent = formatPercentage(totalReturn);
-            document.getElementById('monthlyReturn').textContent = formatCurrency(avgMonthlyReturn);
-            document.getElementById('weeklyReturn').textContent = formatCurrency(avgWeeklyReturn);
-            document.getElementById('maxDrawdown').textContent = formatPercentage(maxDrawdownPercent);
-            document.getElementById('maxDrawdownAmount').textContent = formatCurrency(maxDrawdownAmount);
+            document.getElementById('totalProfit').textContent = formatCurrency(totalProfit);
+            document.getElementById('totalTrades').textContent = totalTrades;
+            document.getElementById('winRate').textContent = winRate.toFixed(1) + '%';
             document.getElementById('profitFactor').textContent = profitFactor.toFixed(2);
             
-            // Summary stats
-            document.getElementById('totalTrades').textContent = totalTrades;
-            document.getElementById('winningTrades').textContent = winningTrades;
-            document.getElementById('losingTrades').textContent = losingTrades;
-            document.getElementById('winRate').textContent = formatPercentage(winRate);
-            document.getElementById('avgWin').textContent = formatCurrency(avgWin);
-            document.getElementById('avgLoss').textContent = formatCurrency(avgLoss);
-            
-            // Apply color classes
-            applyValueColors();
-        }
-
-        function calculateMaxDrawdown(equity_curve) {
-            let peak = 0;
-            let maxDrawdownPercent = 0;
-            let maxDrawdownAmount = 0;
-            
-            for (let equity of equity_curve) {
-                if (equity > peak) {
-                    peak = equity;
-                }
-                
-                const drawdown = peak - equity;
-                const drawdownPercent = peak > 0 ? (drawdown / peak * 100) : 0;
-                
-                if (drawdownPercent > maxDrawdownPercent) {
-                    maxDrawdownPercent = drawdownPercent;
-                    maxDrawdownAmount = drawdown;
-                }
+            // Apply colors
+            const profitEl = document.getElementById('totalProfit');
+            profitEl.classList.remove('positive', 'negative');
+            if (totalProfit > 0) {
+                profitEl.classList.add('positive');
+            } else if (totalProfit < 0) {
+                profitEl.classList.add('negative');
             }
-            
-            return { maxDrawdownPercent, maxDrawdownAmount };
-        }
-
-        function getWeekKey(date) {
-            const year = date.getFullYear();
-            const week = getWeekNumber(date);
-            return `${year}-W${week}`;
-        }
-
-        function getWeekNumber(date) {
-            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-            const dayNum = d.getUTCDay() || 7;
-            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
         }
 
         function createChart() {
-            const ctx = document.getElementById('cumulativeProfitChart').getContext('2d');
+            const ctx = document.getElementById('profitChart').getContext('2d');
             
-            // Destroy existing chart
             if (chart) {
                 chart.destroy();
             }
             
-            // Prepare cumulative data
             let cumulative = 0;
             const chartData = [];
             const labels = [];
@@ -779,11 +413,8 @@
                 const profit = parseFloat(row.Profit) || 0;
                 cumulative += profit;
                 
-                const dateStr = row['Close Time'] || row['Open Time'];
-                const date = dateStr ? new Date(dateStr.replace(/\./g, '/')) : new Date();
-                
                 chartData.push(cumulative);
-                labels.push(date.toLocaleDateString());
+                labels.push(index + 1);
             });
             
             chart = new Chart(ctx, {
@@ -795,11 +426,9 @@
                         data: chartData,
                         borderColor: '#667eea',
                         backgroundColor: 'rgba(102, 126, 234, 0.1)',
-                        borderWidth: 3,
+                        borderWidth: 2,
                         fill: true,
-                        tension: 0.4,
-                        pointRadius: 2,
-                        pointHoverRadius: 6
+                        tension: 0.4
                     }]
                 },
                 options: {
@@ -808,60 +437,18 @@
                     scales: {
                         y: {
                             beginAtZero: true,
-                            grid: {
-                                color: 'rgba(0,0,0,0.1)'
-                            },
                             ticks: {
                                 callback: function(value) {
                                     return formatCurrency(value);
                                 }
-                            }
-                        },
-                        x: {
-                            grid: {
-                                color: 'rgba(0,0,0,0.1)'
-                            },
-                            ticks: {
-                                maxTicksLimit: 10
                             }
                         }
                     },
                     plugins: {
                         legend: {
                             display: false
-                        },
-                        tooltip: {
-                            backgroundColor: 'rgba(0,0,0,0.8)',
-                            callbacks: {
-                                label: function(context) {
-                                    return 'Cumulative P&L: ' + formatCurrency(context.parsed.y);
-                                }
-                            }
                         }
-                    },
-                    interaction: {
-                        intersect: false,
-                        mode: 'index'
                     }
-                }
-            });
-        }
-
-        function applyValueColors() {
-            const elements = [
-                { id: 'totalProfit', value: parseFloat(document.getElementById('totalProfit').textContent.replace(/[$,]/g, '')) },
-                { id: 'totalReturn', value: parseFloat(document.getElementById('totalReturn').textContent.replace('%', '')) },
-                { id: 'monthlyReturn', value: parseFloat(document.getElementById('monthlyReturn').textContent.replace(/[$,]/g, '')) },
-                { id: 'weeklyReturn', value: parseFloat(document.getElementById('weeklyReturn').textContent.replace(/[$,]/g, '')) }
-            ];
-            
-            elements.forEach(element => {
-                const el = document.getElementById(element.id);
-                el.classList.remove('positive', 'negative');
-                if (element.value > 0) {
-                    el.classList.add('positive');
-                } else if (element.value < 0) {
-                    el.classList.add('negative');
                 }
             });
         }
@@ -874,18 +461,6 @@
                 maximumFractionDigits: 2
             }).format(value);
         }
-
-        function formatPercentage(value) {
-            return value.toFixed(2) + '%';
-        }
-
-        // Auto-load if URL is already filled
-        window.addEventListener('load', function() {
-            const urlInput = document.getElementById('sheetUrl');
-            if (urlInput.value.trim()) {
-                loadData();
-            }
-        });
     </script>
 </body>
 </html>
