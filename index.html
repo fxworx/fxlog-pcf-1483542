@@ -274,10 +274,10 @@
         <div class="config-section">
             <div class="config-row">
                 <div class="config-group">
-                    <label for="sheetUrl">Google Sheet CSV URL:</label>
-                    <input type="url" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/export?format=csv&gid=0">
+                    <label for="appsScriptUrl">Google Apps Script URL:</label>
+                    <input type="url" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
                 </div>
-                <button class="btn" onclick="loadData()">Load Trading Data</button>
+                <button class="btn" onclick="loadDataFromScript()">🔄 Load Live Data</button>
                 <div id="status" class="status hidden"></div>
             </div>
             <div style="margin: 15px 0; text-align: center; color: #6c757d;">
@@ -288,7 +288,6 @@
                     <label for="csvFile">Upload CSV File:</label>
                     <input type="file" id="csvFile" accept=".csv" onchange="loadFromFile()" style="padding: 8px 12px; border: 2px dashed #dee2e6; border-radius: 6px; font-size: 14px; width: 100%; background: #f8f9fa;">
                 </div>
-                <button class="btn" onclick="refreshData()" style="margin-left: 10px;">🔄 Refresh Data</button>
             </div>
             <div class="config-row" style="margin-top: 10px;">
                 <div class="config-group">
@@ -300,8 +299,8 @@
                 <div id="lastUpdated" style="margin-left: 20px; color: #6c757d; font-size: 0.9rem;"></div>
             </div>
             <div style="margin-top: 10px; font-size: 0.9rem; color: #6c757d;">
-                📝 <strong>Setup:</strong> In your Google Sheet, go to File → Share → Publish to web → Select "Raw Data" sheet → CSV format → Copy the link<br>
-                📁 <strong>Or:</strong> Download the CSV from your sheet and upload it directly above
+                📡 <strong>Live Updates:</strong> Use your Google Apps Script URL for automatic data updates<br>
+                📁 <strong>Manual:</strong> Upload CSV files when needed as backup
             </div>
         </div>
 
