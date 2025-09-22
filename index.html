@@ -220,6 +220,17 @@
             <div class="config-row">
                 <button class="btn" onclick="testConnection()">Test Connection</button>
                 <button class="btn" onclick="loadData()">Load Data</button>
+                <button class="btn" onclick="refreshData()" id="refreshBtn" style="display:none;">🔄 Refresh Now</button>
+            </div>
+            
+            <div class="config-row">
+                <div class="config-group">
+                    <label>
+                        <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()"> 
+                        Auto-refresh every 5 minutes
+                    </label>
+                </div>
+                <div id="lastUpdated" style="margin-left: 20px; color: #6c757d; font-size: 0.9rem;"></div>
             </div>
             
             <div id="status" class="status hidden"></div>
@@ -258,6 +269,8 @@
     <script>
         let tradingData = [];
         let chart = null;
+        let autoRefreshInterval = null;
+        let lastSuccessfulUrl = '';
 
         function showStatus(message, type) {
             const status = document.getElementById('status');
@@ -270,6 +283,65 @@
             const debug = document.getElementById('debugInfo');
             debug.textContent = message;
             debug.classList.remove('hidden');
+        }
+
+        function updateLastUpdatedTime() {
+            const now = new Date();
+            document.getElementById('lastUpdated').textContent = 
+                `Last updated: ${now.toLocaleTimeString()}`;
+        }
+
+        function toggleAutoRefresh() {
+            const checkbox = document.getElementById('autoRefresh');
+            if (checkbox.checked) {
+                startAutoRefresh();
+            } else {
+                stopAutoRefresh();
+            }
+        }
+
+        function startAutoRefresh() {
+            if (!lastSuccessfulUrl) {
+                showStatus('Load data first before enabling auto-refresh', 'error');
+                document.getElementById('autoRefresh').checked = false;
+                return;
+            }
+
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+            
+            autoRefreshInterval = setInterval(() => {
+                console.log('Auto-refreshing data...');
+                refreshDataSilently();
+            }, 5 * 60 * 1000); // 5 minutes
+            
+            showStatus('Auto-refresh enabled (every 5 minutes)', 'success');
+            setTimeout(() => {
+                document.getElementById('status').classList.add('hidden');
+            }, 3000);
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+        }
+
+        function refreshData() {
+            if (!lastSuccessfulUrl) {
+                showStatus('No previous connection to refresh', 'error');
+                return;
+            }
+            
+            showStatus('Refreshing data...', 'loading');
+            loadDataFromUrl(lastSuccessfulUrl, false);
+        }
+
+        function refreshDataSilently() {
+            if (!lastSuccessfulUrl) return;
+            loadDataFromUrl(lastSuccessfulUrl, true);
         }
 
         function testConnection() {
@@ -315,7 +387,13 @@
                 return;
             }
             
-            showStatus('Loading trading data...', 'loading');
+            loadDataFromUrl(url, false);
+        }
+
+        function loadDataFromUrl(url, silent = false) {
+            if (!silent) {
+                showStatus('Loading trading data...', 'loading');
+            }
             
             const csvUrl = url + (url.includes('?') ? '&' : '?') + 'format=csv';
             
@@ -336,23 +414,33 @@
                             );
                             
                             if (tradingData.length === 0) {
-                                showStatus('No trading data found', 'error');
+                                if (!silent) showStatus('No trading data found', 'error');
                                 return;
                             }
                             
                             calculateMetrics();
                             createChart();
                             
+                            // Store successful URL and show refresh button
+                            lastSuccessfulUrl = url;
+                            document.getElementById('refreshBtn').style.display = 'inline-block';
+                            
                             document.getElementById('dashboardContent').classList.remove('hidden');
-                            showStatus(`Successfully loaded ${tradingData.length} trades`, 'success');
+                            updateLastUpdatedTime();
+                            
+                            if (!silent) {
+                                showStatus(`Successfully loaded ${tradingData.length} trades`, 'success');
+                            } else {
+                                console.log(`Auto-refresh: loaded ${tradingData.length} trades`);
+                            }
                         },
                         error: function(error) {
-                            showStatus('Error parsing data: ' + error.message, 'error');
+                            if (!silent) showStatus('Error parsing data: ' + error.message, 'error');
                         }
                     });
                 })
                 .catch(error => {
-                    showStatus('Error loading data: ' + error.message, 'error');
+                    if (!silent) showStatus('Error loading data: ' + error.message, 'error');
                 });
         }
 
